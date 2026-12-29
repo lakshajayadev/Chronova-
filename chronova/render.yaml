@@ -2,6 +2,7 @@ services:
   - type: web
     name: chronova-c-backend
     runtime: docker
+    plan: free
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/files
     envVars:
