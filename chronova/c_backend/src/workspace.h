@@ -37,6 +37,7 @@ JsonVal *ws_create_branch(Workspace *ws, int64_t file_id, int64_t version_id,
                           const char *name, Problem *prob);
 JsonVal *ws_restore(Workspace *ws, int64_t file_id, int64_t branch_id, int64_t version_id,
                     int64_t expected_head, const char *description, Problem *prob);
+bool ws_delete_file(Workspace *ws, int64_t file_id, Problem *prob);
 
 /* Content retrieval: sets either *out_text (for text) or *out_img (for image) and *out_kind */
 bool ws_content(Workspace *ws, int64_t version_id, char **out_kind, char **out_name,

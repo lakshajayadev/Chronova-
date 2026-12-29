@@ -109,6 +109,19 @@ input[type=range] { accent-color: var(--olive); cursor: pointer; min-width: 0; }
 #panel-image .file-list { max-height: 25vh; }
 #panel-text .file-list, #panel-city .file-list { flex: 1; }
 
+.file-row {
+  display: flex; align-items: center; gap: 4px; width: 100%;
+}
+.file-row .file-item { flex: 1; min-width: 0; }
+.file-delete {
+  display: flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 6px; border: 1px solid transparent;
+  background: transparent; color: var(--muted); cursor: pointer; flex-shrink: 0;
+  opacity: 0.55; transition: opacity .12s, color .12s, background .12s;
+}
+.file-row:hover .file-delete, .file-delete:focus-visible { opacity: 1; }
+.file-delete:hover { color: #b9382c; background: #b9382c14; border-color: #b9382c33; }
+.file-delete svg { width: 15px; height: 15px; }
 .file-item {
   display: flex; align-items: center; gap: 10px; padding: 8px 9px;
   text-align: left; width: 100%; border: 1px solid transparent; border-radius: 8px;

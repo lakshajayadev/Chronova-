@@ -1758,6 +1758,100 @@ bool ws_seed_demo(Workspace *ws, const char *static_demo_dir, Problem *prob) {
     }
 
     bool city_ok = seed_demo_city(ws, files, prob);
+
+    /* Seed demo text file (Field notes.md) if not present */
+    bool has_notes = false;
+    for (size_t j = 0; j < files->u.arr.count; j++) {
+        const char *fname = json_obj_get_str(files->u.arr.items[j], "name", NULL);
+        if (fname && strcmp(fname, "Field notes.md") == 0) {
+            has_notes = true;
+            break;
+        }
+    }
+    if (city_ok && !has_notes) {
+        const char *notes_v1 =
+            "# Field Notes — Alpine Ridge\n\n"
+            "## Day 1: Trailhead & Base Camp\n"
+            "- Elevation: 1,840 m\n"
+            "- Weather: Clear sky, light westerly breeze\n"
+            "- Route: North ridge path above the glacial lake\n";
+        const char *notes_v2 =
+            "# Field Notes — Alpine Ridge\n\n"
+            "## Day 1: Trailhead & Base Camp\n"
+            "- Elevation: 1,840 m (camp set near timberline)\n"
+            "- Weather: Clear sky, light westerly breeze\n"
+            "- Route: North ridge path above the glacial lake\n\n"
+            "## Day 2: Summit Traverse\n"
+            "- Crossed the upper snowfield at 06:30\n"
+            "- Logged 3 reference photos for the archive\n";
+        JsonVal *t1 = ws_create_text(ws, "Field notes.md", notes_v1, strlen(notes_v1), (int64_t)strlen(notes_v1), prob);
+        if (t1) {
+            int64_t fid = 0, bid = 0, vid = 0;
+            json_obj_get_int(t1, "file_id", &fid);
+            json_obj_get_int(t1, "branch_id", &bid);
+            json_obj_get_int(t1, "version_id", &vid);
+            json_free(t1);
+            JsonVal *t2 = ws_save_text(ws, fid, bid, vid, notes_v2, strlen(notes_v2), "Added Day 2 summit notes", prob);
+            if (t2) json_free(t2);
+        }
+    }
+
     json_free(files);
     return city_ok;
+}
+
+bool ws_delete_file(Workspace *ws, int64_t file_id, Problem *prob) {
+    sqlite3 *db = ws->store->db;
+    sqlite3_stmt *stmt = NULL;
+    if (sqlite3_prepare_v2(db, "SELECT 1 FROM files WHERE id=?", -1, &stmt, NULL) != SQLITE_OK) {
+        problem_set(prob, 500, "Database error.");
+        return false;
+    }
+    sqlite3_bind_int64(stmt, 1, file_id);
+    int rc = sqlite3_step(stmt);
+    sqlite3_finalize(stmt);
+    if (rc != SQLITE_ROW) {
+        problem_set(prob, 404, "File not found.");
+        return false;
+    }
+
+    char *err = NULL;
+    if (sqlite3_exec(db, "BEGIN IMMEDIATE", NULL, NULL, &err) != SQLITE_OK) {
+        sqlite3_free(err);
+        problem_set(prob, 500, "Failed to start delete transaction.");
+        return false;
+    }
+
+    const char *sqls[] = {
+        "UPDATE branches SET head=NULL WHERE file_id=?",
+        "UPDATE versions SET parent_id=NULL WHERE file_id=?",
+        "DELETE FROM versions WHERE file_id=?",
+        "DELETE FROM branches WHERE file_id=?",
+        "DELETE FROM files WHERE id=?"
+    };
+    for (size_t i = 0; i < sizeof(sqls) / sizeof(sqls[0]); i++) {
+        if (sqlite3_prepare_v2(db, sqls[i], -1, &stmt, NULL) != SQLITE_OK) {
+            sqlite3_exec(db, "ROLLBACK", NULL, NULL, NULL);
+            problem_set(prob, 500, "Failed to prepare delete query.");
+            return false;
+        }
+        sqlite3_bind_int64(stmt, 1, file_id);
+        rc = sqlite3_step(stmt);
+        sqlite3_finalize(stmt);
+        if (rc != SQLITE_DONE) {
+            sqlite3_exec(db, "ROLLBACK", NULL, NULL, NULL);
+            problem_set(prob, 500, "Failed to delete file records.");
+            return false;
+        }
+    }
+
+    if (sqlite3_exec(db, "COMMIT", NULL, NULL, &err) != SQLITE_OK) {
+        sqlite3_free(err);
+        sqlite3_exec(db, "ROLLBACK", NULL, NULL, NULL);
+        problem_set(prob, 500, "Failed to commit delete.");
+        return false;
+    }
+
+    store_prune_unreferenced(ws->store, prob);
+    return true;
 }

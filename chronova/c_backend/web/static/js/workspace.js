@@ -161,10 +161,13 @@
     $("#no-text").hidden = texts.length > 0;
 
     const fileButton = file =>
+      '<div class="file-row">' +
       '<button class="file-item ' + (file.id === S.file?.id ? "active" : "") + '" data-file="' + file.id + '" title="' + escapeHTML(file.name) + '">' +
       (isVisualKind(file.kind) ? '<img alt="" loading="lazy" src="/api/versions/' + file.head + '/content">' : icon("file")) +
       '<span><strong>' + escapeHTML(file.demo?.title || file.name) + "</strong><small>" +
-      (file.demo ? "Original + edited demo" : file.version_count + " saved versions") + "</small></span></button>";
+      (file.demo ? "Original + edited demo" : file.version_count + " saved versions") + "</small></span></button>" +
+      '<button class="file-delete" data-delete-file="' + file.id + '" title="Delete ' + escapeHTML(file.demo?.title || file.name) + '" aria-label="Delete ' + escapeHTML(file.demo?.title || file.name) + '">' + icon("trash") + "</button>" +
+      "</div>";
 
     $("#file-list").innerHTML = pictures.filter(file => file.demo).map(fileButton).join("");
     $("#uploaded-file-list").innerHTML = pictures.filter(file => !file.demo && !file.legacy_example).map(fileButton).join("");
@@ -174,6 +177,38 @@
 
     $$("[data-file]").forEach(button => {
       button.onclick = () => run(() => navigate(Number(button.dataset.file)));
+    });
+    $$("[data-delete-file]").forEach(button => {
+      button.onclick = event => {
+        event.stopPropagation();
+        const id = Number(button.dataset.deleteFile);
+        const target = S.files.find(f => f.id === id);
+        const label = target?.demo?.title || target?.name || "this file";
+        if (!confirm('Delete "' + label + '" and all its saved versions?')) return;
+        run(async () => {
+          await api("/files/" + id, { method: "DELETE" });
+          for (const key of [...S.drafts.keys()]) {
+            if (key.startsWith(id + ":")) S.drafts.delete(key);
+          }
+          S.files = (await api("/files")).files;
+          if (S.file?.id === id) {
+            S.file = null;
+            S.branch = null;
+            S.version = null;
+            const next = S.files[0];
+            if (next) {
+              await navigate(next.id, undefined, undefined, false);
+            } else {
+              renderFiles();
+              $("#file-name").textContent = $("#breadcrumb-name").textContent = "Your workspace";
+              if ($("#picture-empty")) $("#picture-empty").hidden = false;
+            }
+          } else {
+            renderFiles();
+          }
+          $("#app-status").textContent = 'Deleted "' + label + '".';
+        });
+      };
     });
   }
 

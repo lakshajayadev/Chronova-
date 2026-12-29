@@ -21,6 +21,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 COPY --from=builder /src/c_backend/chronova_server /app/chronova_server
 COPY c_backend/web /app/c_backend/web
+COPY c_backend/demo-photos /app/static/demo-photos
 
 RUN mkdir -p /app/instance
 EXPOSE 5050

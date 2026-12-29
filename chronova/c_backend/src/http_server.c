@@ -581,6 +581,19 @@ void http_dispatch(const ServerConfig *cfg, Store *store,
         return;
     }
 
+    /* DELETE /api/files/<id> */
+    if (strcmp(method, "DELETE") == 0 && match_single_id_route(path, "/api/files/", "", &id)) {
+        if (!ws_delete_file(&ws, id, &prob)) {
+            set_error_response(resp, prob.status, prob.message);
+        } else {
+            JsonVal *res = json_obj();
+            json_obj_set(res, "deleted", json_int(id));
+            set_json_response(resp, 200, res);
+            json_free(res);
+        }
+        return;
+    }
+
     /* GET /api/versions/<id> */
     if (strcmp(method, "GET") == 0 && match_single_id_route(path, "/api/versions/", "", &id)) {
         JsonVal *res = ws_version_details(&ws, id, &prob);
