@@ -1,4 +1,6 @@
+#ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
+#endif
 #include "workspace.h"
 #include "base64.h"
 #include "quadtree.h"
@@ -8,7 +10,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
 #include <windows.h>
+#else
+#include <sys/stat.h>
+#endif
 
 typedef struct {
     const char *asset;
@@ -795,12 +801,18 @@ static size_t canonical_json_bytes(const JsonVal *v) {
 
 static int64_t file_size_bytes(const char *path) {
     if (!path || strcmp(path, ":memory:") == 0) return 0;
+#ifdef _WIN32
     WIN32_FILE_ATTRIBUTE_DATA data;
     if (!GetFileAttributesExA(path, GetFileExInfoStandard, &data)) return 0;
     LARGE_INTEGER li;
     li.HighPart = data.nFileSizeHigh;
     li.LowPart = data.nFileSizeLow;
     return (int64_t)li.QuadPart;
+#else
+    struct stat st;
+    if (stat(path, &st) != 0) return 0;
+    return (int64_t)st.st_size;
+#endif
 }
 
 JsonVal *ws_analytics(Workspace *ws, int64_t file_id, const char *db_path, Problem *prob) {
