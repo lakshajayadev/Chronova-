@@ -1,0 +1,23 @@
+CHRONOVA — START HERE
+
+This is the complete Flask + SQLite application, not a static HTML website.
+
+1. Extract this ZIP.
+2. Open Terminal in the extracted Chronova folder.
+3. Run:
+   python3 -m venv .venv
+   source .venv/bin/activate
+   python3 -m pip install -r requirements.txt
+   python3 app.py
+4. Open http://127.0.0.1:5050/ in your browser.
+
+Do not open templates/workspace.html directly.
+Keep Terminal running while using the app. Stop with Ctrl+C.
+
+Requires Python 3.11 or newer. See README.md for details. On Windows, activate with .venv\Scripts\activate.
+The ZIP includes real demo photos, source code, tests, documentation, and a
+consistent backup of the current SQLite archive (all saved versions and uploads).
+Browser-only unsaved drafts are not included.
+
+A plain Netlify static deployment cannot run the Flask API and persistent SQLite
+database. The full application needs a Python server with persistent storage.

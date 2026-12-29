@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f4ef">
+  <title>Chronova — Multimedia &amp; 3D City Time Machine</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23586747'/%3E%3Cpath d='M9 7v18m0-9c9 0 14-2 14-9M9 20c9 0 14 0 14 5' fill='none' stroke='%23f6f5f1' stroke-width='2'/%3E%3C/svg%3E">
+  <meta name="description" content="A persistent data structures workspace for images, text, and 3D city building.">
+  <link rel="stylesheet" href="/static/css/workspace.css">
+  <script defer src="/static/js/text_io.js"></script>
+  <script defer src="/static/js/image_editor.js"></script>
+  <script defer src="/static/js/city_builder.js"></script>
+  <script defer src="/static/js/tree_view.js"></script>
+  <script defer src="/static/js/workspace.js"></script>
+</head>
+<body>
+<svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M6 7v10m0-5c8 0 12-1 12-5"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8M8 17h6"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/><circle cx="8" cy="8" r="1.5"/><path d="m3 18 6-6 4 4 4-6 4 6"/></symbol>
+  <symbol id="i-city" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l5-3v15M10 21V4l6-2v19M16 21v-9l4 2v7M7 12h1m0 4h1m3-9h2m-2 4h2m-2 4h2m4 1h1"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-compare" viewBox="0 0 24 24"><path d="M12 3v18M3 6h6v12H3zm12 0h6v12h-6z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 3v17h17M8 16v-4m5 4V8m5 8V5"/></symbol>
+  <symbol id="i-tree" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5H5v5m7-5h7v5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M4 3h13l4 4v14H3V3zm3 0v7h10V3M7 21v-7h10v7"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5 3 10l5 5-5 5M3 10h10a6 6 0 0 1 0 12"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 5 5 5-5 5m5-5H11a6 6 0 0 0 0 12"/></symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24"><path d="m9 14 9-11 3 3-11 9M9 14c-5-2-6 3-6 7 4 0 9-1 7-6z"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 0 1 4 4L7 21l-4 1 1-4L17 3zM14 6l4 4"/></symbol>
+  <symbol id="i-marker" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7H12v-3zM2 22l4-4 5-5 4 4-5 5-4 0H2z"/></symbol>
+  <symbol id="i-spray" viewBox="0 0 24 24"><path d="M9 9h6v12H9zM11 6h2v3h-2zM5 5h.01M3 8h.01M6 9h.01M3 12h.01M7 6h.01"/></symbol>
+  <symbol id="i-fill" viewBox="0 0 24 24"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11zm-14 2h12m3 4s-2 2.2-2 3.5a2 2 0 0 0 4 0c0-1.3-2-3.5-2-3.5z"/></symbol>
+  <symbol id="i-picker" viewBox="0 0 24 24"><path d="m18 2 4 4-3 3-4-4 3-3zm-4 4L4 16v4h4L18 10"/></symbol>
+  <symbol id="i-line" viewBox="0 0 24 24"><path d="M4 20 20 4"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M10 5h9v9"/></symbol>
+  <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m3 14 10-11 8 8-9 10H8zM8 9l8 8m-4 4h9"/></symbol>
+  <symbol id="i-square" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/></symbol>
+  <symbol id="i-rounded" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/></symbol>
+  <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></symbol>
+  <symbol id="i-triangle" viewBox="0 0 24 24"><path d="M12 4 3 20h18z"/></symbol>
+  <symbol id="i-diamond" viewBox="0 0 24 24"><path d="M12 3 21 12 12 21 3 12z"/></symbol>
+  <symbol id="i-pentagon" viewBox="0 0 24 24"><path d="M12 3 21 9.5 17.5 20h-11L3 9.5z"/></symbol>
+  <symbol id="i-hexagon" viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21 4 16.5v-9z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></symbol>
+  <symbol id="i-select" viewBox="0 0 24 24"><path stroke-dasharray="3 3" d="M3 3h18v18H3z"/></symbol>
+  <symbol id="i-crop" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M19 9l3 3-3 3M9 19l3 3 3-3M2 12h20M12 2v20"/></symbol>
+  <symbol id="i-lasso" viewBox="0 0 24 24"><path d="M7 22a5 5 0 0 1-2-4"/><ellipse cx="12" cy="10" rx="8" ry="6"/><circle cx="7" cy="16.5" r="1.5"/></symbol>
+  <symbol id="i-wand" viewBox="0 0 24 24"><path d="M15 4V2m0 14v-2M8 9h2m10 0h2m-4.2-3.8L19.2 3.8M11.2 12.8 4 20m6.8-13.2L9.4 5.4m9.8 7.4-1.4-1.4"/></symbol>
+  <symbol id="i-gradient" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M11 4v16M15 4v16" opacity=".45"/><path d="M19 4v16" opacity=".2"/></symbol>
+  <symbol id="i-clone" viewBox="0 0 24 24"><path d="M5 18h14v3H5zM7 18c0-2.5 2-4 5-4s5 1.5 5 4M10 14V9a2 2 0 1 1 4 0v5"/></symbol>
+  <symbol id="i-color-replace" viewBox="0 0 24 24"><path d="M18 3a2.5 2.5 0 0 1 3 3l-8 8-4-1 1-4 8-6z"/><path d="M4 17a3 3 0 0 0 3 3h4m-2-2 2 2-2 2"/></symbol>
+  <symbol id="i-shapes" viewBox="0 0 24 24"><rect x="3" y="10" width="10" height="10" rx="1"/><circle cx="15" cy="8" r="5"/></symbol>
+  <symbol id="i-blur" viewBox="0 0 24 24"><path d="M12 3c4.5 5.5 7 9.2 7 12.2a7 7 0 0 1-14 0C5 12.2 7.5 8.5 12 3z"/></symbol>
+  <symbol id="i-sharpen" viewBox="0 0 24 24"><path d="M12 3 4 20h16z"/></symbol>
+  <symbol id="i-smudge" viewBox="0 0 24 24"><path d="M7 11V6a2 2 0 0 1 4 0v4m0-2a2 2 0 0 1 4 0v3m0-1a2 2 0 0 1 4 0v5a6 6 0 0 1-12 0v-4a2 2 0 0 1 4-4"/></symbol>
+  <symbol id="i-sponge" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="4"/><circle cx="8.5" cy="11" r="1"/><circle cx="14" cy="10" r="1"/><circle cx="11.5" cy="14" r="1"/><circle cx="16" cy="14" r="1"/></symbol>
+  <symbol id="i-dodge" viewBox="0 0 24 24"><circle cx="14" cy="10" r="6"/><path d="M4 20 9.8 14.2"/></symbol>
+  <symbol id="i-burn" viewBox="0 0 24 24"><path d="M6 12c0-4 3-7 6-7 2 0 3.5 1.5 3.5 3.5 0 1.2-.5 2-1.5 2.5 2 .5 3.5 2 3.5 4.2A4.8 4.8 0 0 1 12.7 20H10a4 4 0 0 1-4-4v-4z"/></symbol>
+  <symbol id="i-redeye" viewBox="0 0 24 24"><path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/></symbol>
+  <symbol id="i-heal" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="6" rx="3" transform="rotate(-40 12 12)"/><path d="M11 11h.01M13 13h.01M13 11h.01M11 13h.01"/></symbol>
+  <symbol id="i-bloat" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M12 2l-2 2m2-2 2 2m-2 18-2-2m2 2 2-2M2 12l2-2m-2 2 2 2m18-2-2-2m2 2-2 2"/></symbol>
+  <symbol id="i-pinch" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M3 12h4l-2-2m2 2-2 2M21 12h-4l2-2m-2 2 2 2M12 3v4l-2-2m2 2 2-2M12 21v-4l-2 2m2-2 2 2"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a1.5 1.5 0 0 0-3 0v4m0-5a1.5 1.5 0 0 0-3 0v5m0-4a1.5 1.5 0 0 0-3 0v6l-1.5-1.5a1.5 1.5 0 0 0-2.1 2.1L9.5 19a5 5 0 0 0 3.5 1.5h2a5 5 0 0 0 5-5V11a1.5 1.5 0 0 0-2 0z"/></symbol>
+  <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35M11 8v6M8 11h6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 9h18M3 15h18M9 3v18M15 3v18M3 3h18v18H3z"/></symbol>
+  <symbol id="i-orbit" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="4"/><path d="M12 3a9 9 0 0 1 0 18 9 9 0 0 1 0-18z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></symbol>
+</defs></svg>
+
+<aside class="sidebar">
+  <a class="brand" href="/" aria-label="Chronova workspace">
+    <svg class="brand-mark" viewBox="0 0 28 32"><path d="M6 5v22m0-13c10 0 16-2 16-9M6 22c10 0 16 0 16 5"/><circle cx="6" cy="5" r="2"/><circle cx="22" cy="5" r="2"/><circle cx="22" cy="27" r="2"/></svg>
+    <span>chronova<span class="brand-period">.</span></span>
+  </a>
+  <p class="sidebar-intro">Persistent time machine for pictures, text &amp; 3D cities.</p>
+
+  <div class="mode-switcher" role="tablist" aria-label="Workspace mode">
+    <button type="button" class="mode-tab active" data-mode="image" role="tab" aria-selected="true">
+      <svg><use href="#i-image"/></svg><span>Pictures</span><em id="count-image">0</em>
+    </button>
+    <button type="button" class="mode-tab" data-mode="text" role="tab" aria-selected="false">
+      <svg><use href="#i-file"/></svg><span>Text</span><em id="count-text">0</em>
+    </button>
+    <button type="button" class="mode-tab" data-mode="city" role="tab" aria-selected="false">
+      <svg><use href="#i-city"/></svg><span>3D Cities</span><em id="count-city">0</em>
+    </button>
+  </div>
+
+  <!-- Pictures Panel -->
+  <div class="sidebar-panel" id="panel-image">
+    <button class="button primary upload-button" id="upload-button"><svg><use href="#i-upload"/></svg>Upload &amp; edit photo</button>
+    <div class="section-label"><span>Demo photos</span><span id="file-count">0</span></div>
+    <div id="file-list" class="file-list" aria-label="Demo photos"></div>
+    <div class="section-label uploads-heading"><span>Your uploads</span></div>
+    <div id="uploaded-file-list" class="file-list" aria-label="Your uploads"></div>
+    <details class="old-examples"><summary>Earlier examples</summary><div id="legacy-file-list" class="file-list"></div></details>
+    <p id="no-pictures" class="empty-hint" hidden>Add a PNG or JPEG to get started.</p>
+  </div>
+
+  <!-- Text Panel -->
+  <div class="sidebar-panel" id="panel-text" hidden>
+    <button class="button primary upload-button" id="upload-text"><svg><use href="#i-upload"/></svg>Add text / code file</button>
+    <div class="section-label"><span>Text documents</span></div>
+    <div id="text-file-list" class="file-list" aria-label="Text files"></div>
+    <p id="no-text" class="empty-hint" hidden>Upload a .txt, .py, .c, .js or .md file to explore AVL ropes.</p>
+  </div>
+
+  <!-- City Builder Panel -->
+  <div class="sidebar-panel" id="panel-city" hidden>
+    <div class="section-label"><span>Create 3D city type</span></div>
+    <div class="city-templates">
+      <button type="button" class="city-tpl-btn" data-city-template="empty"><strong>Empty Land</strong><small>Blank 16×16 terrain</small></button>
+      <button type="button" class="city-tpl-btn" data-city-template="metropolis"><strong>Skyscraper Metro</strong><small>Dense towers &amp; grid</small></button>
+      <button type="button" class="city-tpl-btn" data-city-template="coastal"><strong>Coastal Harbor</strong><small>Canals &amp; waterfront</small></button>
+      <button type="button" class="city-tpl-btn" data-city-template="eco"><strong>Eco Sanctuary</strong><small>Forests, lakes &amp; villas</small></button>
+      <button type="button" class="city-tpl-btn" data-city-template="suburb"><strong>Suburban Town</strong><small>Neighborhood blocks</small></button>
+      <button type="button" class="city-tpl-btn" data-city-template="farmstead"><strong>Township Farm</strong><small>Barns, silos &amp; crops</small></button>
+    </div>
+    <div class="section-label"><span>Your 3D cities</span></div>
+    <div id="city-file-list" class="file-list" aria-label="Saved cities"></div>
+    <div class="sidebar-card">
+      <strong>Tip: Try Branching</strong>
+      <p>Click <b>industrial-city</b> vs <b>main</b> in the timeline bar below to compare alternate futures of Riverdale Valley.</p>
+    </div>
+  </div>
+
+  <div class="sidebar-bottom">
+    <button class="text-link" id="help-button"><svg><use href="#i-info"/></svg>About Chronova &amp; DSA</button>
+    <p>C Engine · SQLite + SHA-256</p>
+  </div>
+</aside>
+
+<main class="application">
+  <header class="file-toolbar">
+    <div class="file-title">
+      <div class="title-line">
+        <svg id="file-title-icon"><use href="#i-image"/></svg>
+        <h1 id="file-name">Your workspace</h1>
+        <span class="mode-badge" id="mode-badge">PICTURE</span>
+        <span id="dirty-indicator" hidden title="Unsaved changes"></span>
+      </div>
+      <p id="workspace-guidance">Make an edit. Keep the original.</p>
+      <span id="breadcrumb-name" hidden></span>
+    </div>
+    <div class="file-actions">
+      <button class="branch-pill" id="quick-branch-pill" title="Create an alternate timeline branch from this version">
+        <svg><use href="#i-branch"/></svg>
+        <span id="active-branch-name">main</span>
+        <small>+ Fork</small>
+      </button>
+      <button class="button" id="download-button"><svg><use href="#i-download"/></svg><span>Download PNG</span></button>
+      <button class="button primary" id="save-button"><svg><use href="#i-save"/></svg><span id="save-label">Save picture</span></button>
+      <details class="workspace-options" id="workspace-options">
+        <summary>More</summary>
+        <div class="options-menu">
+          <label>Alternate edit / branch<select id="branch-select" aria-label="Alternate edit"></select></label>
+          <button id="branch-button">Start another branch…</button>
+          <button data-view="analytics">Storage details</button>
+          <button data-view="learn">How Chronova works</button>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <div class="view-tabs" role="tablist" aria-label="Workspace view">
+    <button class="active" data-view="editor" role="tab" aria-selected="true" id="edit-tab">Edit picture</button>
+    <button data-view="compare" role="tab" aria-selected="false">Original vs edit</button>
+    <button data-view="analytics" role="tab" aria-selected="false">Storage insights</button>
+    <button id="structure-toggle" class="explanation-toggle" aria-expanded="true" aria-controls="structure-pane">Hide diagram</button>
+  </div>
+
+  <div id="historical-banner" class="notice" hidden>
+    <svg><use href="#i-clock"/></svg>
+    <span id="historical-text"></span>
+    <button id="restore-button">Use this version</button>
+  </div>
+
+  <section id="editor-view" class="view editor-view">
+    <div class="editor-pane">
+      <div hidden><span id="editor-label"></span><span id="editor-format"></span></div>
+
+      <!-- Text Workspace -->
+      <div id="text-workspace" class="text-workspace" hidden>
+        <div class="editor-gutter" id="line-numbers" aria-hidden="true">1</div>
+        <div class="code-area">
+          <pre id="syntax-preview" aria-hidden="true"><code></code></pre>
+          <textarea id="text-editor" aria-label="File contents" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+        </div>
+      </div>
+
+      <!-- Image Workspace -->
+      <div id="image-workspace" class="image-workspace" hidden>
+        <div class="image-tools" role="toolbar" aria-label="Picture tool options">
+          <div class="active-tool-pill">
+            <strong id="img-tool-name">Brush</strong>
+            <span id="img-tool-hint">Drag to paint soft strokes</span>
+          </div>
+          <span class="tool-divider"></span>
+          <label class="brush-size">Size <input type="range" id="brush-size" min="1" max="80" value="12" aria-label="Brush size"><output id="brush-size-value">12</output></label>
+          <label class="brush-size">Alpha <input type="range" id="brush-opacity" min="10" max="100" value="100" aria-label="Brush opacity"><output id="brush-opacity-value">100%</output></label>
+          <label class="brush-size" title="Tolerance for Magic Wand, Paint Bucket &amp; Color Replace">Tol <input type="range" id="tool-tolerance" min="4" max="90" value="28" aria-label="Color tolerance"><output id="tool-tolerance-value">28</output></label>
+          <details class="shapes-menu" id="shapes-menu">
+            <summary id="shapes-summary"><svg><use href="#i-square"/></svg><span>Shapes</span></summary>
+            <div class="dropdown-popover shapes-popover">
+              <div class="popover-header">
+                <strong>Shapes &amp; Annotations</strong>
+                <label class="fill-toggle"><input type="checkbox" id="shape-filled"><span>Filled</span></label>
+              </div>
+              <div class="shape-tools">
+                <button data-tool="line" class="tool"><svg><use href="#i-line"/></svg><span>Line</span></button>
+                <button data-tool="arrow" class="tool"><svg><use href="#i-arrow"/></svg><span>Arrow</span></button>
+                <button data-tool="rectangle" class="tool"><svg><use href="#i-square"/></svg><span>Rectangle</span></button>
+                <button data-tool="rounded" class="tool"><svg><use href="#i-rounded"/></svg><span>Rounded</span></button>
+                <button data-tool="ellipse" class="tool"><svg><use href="#i-circle"/></svg><span>Circle</span></button>
+                <button data-tool="triangle" class="tool"><svg><use href="#i-triangle"/></svg><span>Triangle</span></button>
+                <button data-tool="diamond" class="tool"><svg><use href="#i-diamond"/></svg><span>Diamond</span></button>
+                <button data-tool="pentagon" class="tool"><svg><use href="#i-pentagon"/></svg><span>Pentagon</span></button>
+                <button data-tool="hexagon" class="tool"><svg><use href="#i-hexagon"/></svg><span>Hexagon</span></button>
+                <button data-tool="star" class="tool"><svg><use href="#i-star"/></svg><span>Star</span></button>
+                <button data-tool="text" class="tool"><span class="text-tool">T</span><span>Text</span></button>
+                <button data-tool="select" class="tool"><svg><use href="#i-select"/></svg><span>Select area</span></button>
+              </div>
+            </div>
+          </details>
+          <details class="more-tools" id="more-tools">
+            <summary>Filters &amp; Adjust</summary>
+            <div class="dropdown-popover advanced-tools">
+              <div class="filter-tools">
+                <button id="grayscale-button">Make black &amp; white</button>
+                <button id="blur-button">Blur selected area</button>
+              </div>
+              <div class="image-adjustments">
+                <label>Brightness <input type="range" id="brightness" min="-80" max="80" value="0" aria-label="Brightness"></label>
+                <label>Contrast <input type="range" id="contrast" min="-80" max="80" value="0" aria-label="Contrast"></label>
+                <button class="button small" id="adjust-button">Apply adjustments</button>
+              </div>
+            </div>
+          </details>
+          <button class="quick-filter" id="quick-grayscale">B&amp;W</button>
+          <button class="quick-filter" id="quick-brighten">Brighten</button>
+          <span class="tool-spacer"></span>
+          <div class="zoom-bar" title="Zoom canvas (or use mouse wheel; hold Space + drag to pan)">
+            <button type="button" id="img-zoom-out" aria-label="Zoom out">−</button>
+            <span id="img-zoom-label">Fit</span>
+            <button type="button" id="img-zoom-in" aria-label="Zoom in">+</button>
+            <button type="button" id="img-zoom-fit" title="Fit to view">Fit</button>
+          </div>
+          <button class="tool history-tool" id="undo-button" title="Undo"><svg><use href="#i-undo"/></svg></button>
+          <button class="tool history-tool" id="redo-button" title="Redo"><svg><use href="#i-redo"/></svg></button>
+        </div>
+
+        <div class="image-editor-body">
+          <aside class="image-tools-dock" role="toolbar" aria-label="Tools">
+            <div class="dock-header">Tools</div>
+            <div class="dock-grid">
+              <button type="button" data-tool="crop" class="dock-btn" title="Crop tool"><svg><use href="#i-crop"/></svg></button>
+              <button type="button" data-tool="move" class="dock-btn" title="Move tool"><svg><use href="#i-move"/></svg></button>
+
+              <button type="button" data-tool="select" class="dock-btn" title="Marquee selection tool"><svg><use href="#i-select"/></svg></button>
+              <button type="button" data-tool="lasso" class="dock-btn" title="Lasso selection tool"><svg><use href="#i-lasso"/></svg></button>
+
+              <button type="button" data-tool="wand" class="dock-btn" title="Wand selection tool"><svg><use href="#i-wand"/></svg></button>
+              <button type="button" data-tool="spray" class="dock-btn" title="Spray / Airbrush tool"><svg><use href="#i-spray"/></svg></button>
+
+              <button type="button" data-tool="pencil" class="dock-btn" title="Pencil tool"><svg><use href="#i-pencil"/></svg></button>
+              <button type="button" data-tool="brush" class="dock-btn active" title="Brush tool"><svg><use href="#i-brush"/></svg></button>
+
+              <button type="button" data-tool="eraser" class="dock-btn" title="Eraser tool"><svg><use href="#i-eraser"/></svg></button>
+              <button type="button" data-tool="fill" class="dock-btn" title="Paint Bucket"><svg><use href="#i-fill"/></svg></button>
+
+              <button type="button" data-tool="gradient" class="dock-btn" title="Gradient tool"><svg><use href="#i-gradient"/></svg></button>
+              <button type="button" data-tool="clone" class="dock-btn" title="Clone Stamp (Alt+Click source)"><svg><use href="#i-clone"/></svg></button>
+
+              <button type="button" data-tool="colorReplace" class="dock-btn" title="Color Replace tool"><svg><use href="#i-color-replace"/></svg></button>
+              <button type="button" data-tool="drawing" class="dock-btn" title="Drawing tool (active shape)"><svg><use href="#i-shapes"/></svg></button>
+
+              <button type="button" data-tool="blur" class="dock-btn" title="Blur tool"><svg><use href="#i-blur"/></svg></button>
+              <button type="button" data-tool="sharpen" class="dock-btn" title="Sharpen tool"><svg><use href="#i-sharpen"/></svg></button>
+
+              <button type="button" data-tool="smudge" class="dock-btn" title="Smudge tool"><svg><use href="#i-smudge"/></svg></button>
+              <button type="button" data-tool="sponge" class="dock-btn" title="Sponge tool (Saturate / Alt Desaturate)"><svg><use href="#i-sponge"/></svg></button>
+
+              <button type="button" data-tool="dodge" class="dock-btn" title="Dodge tool (Lighten)"><svg><use href="#i-dodge"/></svg></button>
+              <button type="button" data-tool="burn" class="dock-btn" title="Burn tool (Darken)"><svg><use href="#i-burn"/></svg></button>
+
+              <button type="button" data-tool="redeye" class="dock-btn" title="Red Eye Reduction tool"><svg><use href="#i-redeye"/></svg></button>
+              <button type="button" data-tool="spotHeal" class="dock-btn" title="Spot Heal tool"><svg><use href="#i-heal"/></svg></button>
+
+              <button type="button" data-tool="bloat" class="dock-btn" title="Bloat tool"><svg><use href="#i-bloat"/></svg></button>
+              <button type="button" data-tool="pinch" class="dock-btn" title="Pinch tool"><svg><use href="#i-pinch"/></svg></button>
+
+              <button type="button" data-tool="picker" class="dock-btn" title="Colorpicker tool"><svg><use href="#i-picker"/></svg></button>
+              <button type="button" data-tool="text" class="dock-btn" title="Text tool"><span class="dock-text-glyph">A</span></button>
+
+              <button type="button" data-tool="hand" class="dock-btn" title="Hand tool (Pan)"><svg><use href="#i-hand"/></svg></button>
+              <button type="button" data-tool="zoom" class="dock-btn" title="Zoom (+ or Alt−)"><svg><use href="#i-zoom"/></svg></button>
+            </div>
+
+            <div class="dock-color-section">
+              <label class="dock-main-color" title="Set main color">
+                <input type="color" id="brush-color" value="#b86e4c" aria-label="Main color">
+              </label>
+              <div class="color-swatches" id="last-used-colors" aria-label="Last used colors" title="Last used colors">
+                <button type="button" class="cswatch" data-color="#252826" style="background:#252826" title="Last color: #252826"></button>
+                <button type="button" class="cswatch" data-color="#b86e4c" style="background:#b86e4c" title="Last color: #b86e4c"></button>
+                <button type="button" class="cswatch" data-color="#536443" style="background:#536443" title="Last color: #536443"></button>
+                <button type="button" class="cswatch" data-color="#3b8ec2" style="background:#3b8ec2" title="Last color: #3b8ec2"></button>
+                <button type="button" class="cswatch" data-color="#e8c55a" style="background:#e8c55a" title="Last color: #e8c55a"></button>
+                <button type="button" class="cswatch" data-color="#ffffff" style="background:#ffffff" title="Last color: #ffffff"></button>
+              </div>
+            </div>
+          </aside>
+
+          <div class="canvas-stage" id="canvas-stage">
+            <div class="canvas-frame" id="canvas-frame">
+              <canvas id="image-canvas" aria-label="Image editing canvas"></canvas>
+              <canvas id="image-overlay" aria-hidden="true"></canvas>
+            </div>
+            <div class="picture-empty" id="picture-empty" hidden><svg><use href="#i-image"/></svg><h2>Start with a picture</h2><p>Upload a JPG, PNG or WebP, or choose a demo photo on the left.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D City Builder Workspace -->
+      <div id="city-workspace" class="city-workspace" hidden>
+        <div class="city-tools" role="toolbar" aria-label="3D City building palette">
+          <div class="city-palette">
+            <button type="button" class="city-tile-btn active" data-city-tile="house" title="Build Residential Villa"><i class="swatch swatch-house"></i><span>Villa</span></button>
+            <button type="button" class="city-tile-btn" data-city-tile="building" title="Build Skyscraper / Tower"><i class="swatch swatch-building"></i><span>Tower</span></button>
+            <button type="button" class="city-tile-btn" data-city-tile="road" title="Pave Asphalt Avenue"><i class="swatch swatch-road"></i><span>Road</span></button>
+            <button type="button" class="city-tile-btn" data-city-tile="tree" title="Plant Forest Grove"><i class="swatch swatch-tree"></i><span>Forest</span></button>
+            <button type="button" class="city-tile-btn" data-city-tile="farm" title="Build Township Farm (Barn, Silo &amp; Crops)"><i class="swatch swatch-farm"></i><span>Farm</span></button>
+            <button type="button" class="city-tile-btn" data-city-tile="lake" title="Carve Water Basin"><i class="swatch swatch-lake"></i><span>Water</span></button>
+            <button type="button" class="city-tile-btn" data-city-tile="grass" title="Clear to Terrain (or Ctrl+Click)"><i class="swatch swatch-grass"></i><span>Clear</span></button>
+          </div>
+          <span class="tool-divider"></span>
+          <button type="button" class="tool" id="city-orbit-mode" title="Toggle Left-Drag Orbit vs Build (Right-drag always orbits)"><svg><use href="#i-orbit"/></svg><span>Orbit</span></button>
+          <button type="button" class="quick-filter" id="city-rotate-90" title="Rotate 3D Camera 90°">↻ 90°</button>
+          <button type="button" class="quick-filter" id="city-cam-reset" title="Reset Isometric 3D Camera">Iso View</button>
+          <button type="button" class="tool" id="city-sun-toggle" title="Toggle Daylight / Golden Hour Sunset"><svg><use href="#i-sun"/></svg><span>Dusk</span></button>
+          <button type="button" class="tool active" id="city-grid-toggle" title="Toggle 16×16 Quadtree Grid"><svg><use href="#i-grid"/></svg></button>
+          <button type="button" class="quick-filter eco-btn" id="city-preset-eco" title="Stamp an Eco Park district">+ Eco Park</button>
+          <button type="button" class="quick-filter ind-btn" id="city-preset-ind" title="Stamp a Downtown Tower district">+ Downtown</button>
+          <button type="button" class="quick-filter water-btn" id="city-preset-harbor" title="Stamp a Waterfront Canal">+ Canal</button>
+          <button type="button" class="quick-filter sub-btn" id="city-preset-suburb" title="Stamp a Villa Neighborhood">+ Suburb</button>
+          <button type="button" class="quick-filter farm-btn" id="city-preset-farm" title="Stamp a Township Farmstead">+ Farmstead</button>
+          <span class="tool-spacer"></span>
+          <button type="button" class="tool history-tool" id="city-undo" title="Undo"><svg><use href="#i-undo"/></svg></button>
+          <button type="button" class="tool history-tool" id="city-redo" title="Redo"><svg><use href="#i-redo"/></svg></button>
+        </div>
+
+        <div class="city-stats-bar" id="city-stats-bar">
+          <div class="city-stat"><span>Villas</span><strong id="stat-house">0</strong></div>
+          <div class="city-stat"><span>Towers</span><strong id="stat-building">0</strong></div>
+          <div class="city-stat"><span>Roads</span><strong id="stat-road">0</strong></div>
+          <div class="city-stat"><span>Forests</span><strong id="stat-tree">0</strong></div>
+          <div class="city-stat"><span>Farms</span><strong id="stat-farm">0</strong></div>
+          <div class="city-stat"><span>Water</span><strong id="stat-lake">0</strong></div>
+          <div class="city-profile-pill" id="city-profile-pill">Balanced</div>
+          <span class="city-hover-coord" id="city-hover-coord">3D · Left-click build · Right-drag orbit · Scroll zoom</span>
+        </div>
+
+        <div class="canvas-stage city-stage-3d" id="city-stage">
+          <canvas id="city-gl-canvas" aria-label="Interactive 3D City Builder viewport"></canvas>
+          <canvas id="city-quad-canvas" width="512" height="512" hidden></canvas>
+        </div>
+      </div>
+
+      <div class="save-note"><label for="version-note">Version note <span>(optional)</span></label><input id="version-note" maxlength="200" placeholder="What changed? (e.g. Added waterfront towers or zoomed detail)"></div>
+      <div class="editor-status"><span id="editor-stats">Ready</span><span id="editor-state">Your original is safe</span><a id="photo-credit" class="photo-credit" target="_blank" rel="noopener" hidden></a></div>
+    </div>
+
+    <div class="panel-resizer" id="panel-resizer" role="separator" aria-label="Resize explanation panel" aria-orientation="vertical" tabindex="0" hidden></div>
+
+    <aside class="structure-pane" id="structure-pane">
+      <div class="panel-heading"><span><svg><use href="#i-tree"/></svg>WHAT CHANGED?</span><button class="icon-button" id="collapse-panel" title="Close explanation" aria-label="Close explanation">×</button></div>
+      <div class="structure-intro"><h2 id="structure-title">A simple picture tree</h2><p id="structure-description">One photo, split into four areas. Orange means changed; green means reused.</p></div>
+      <div id="simple-tree" class="simple-tree" aria-label="Root and its four regions"></div>
+      <div class="simple-legend"><span><i class="new-node"></i>Changed</span><span><i class="shared-node"></i>Reused</span></div>
+      <div class="simple-counts"><div><strong id="blocks-changed">0</strong><span>changed blocks</span></div><div><strong id="blocks-kept">0</strong><span>reused blocks</span></div></div>
+      <p id="simple-tree-status" class="simple-tree-status">Loading regions…</p>
+      <p class="simple-tree-explainer">Each box is a real node. A small edit creates a new path; the original root stays intact.</p>
+      <details id="advanced-tree" class="advanced-tree"><summary>Full tree and node details</summary>
+        <div class="structure-counts"><div><strong id="node-total">0</strong><span>nodes</span></div><div><strong class="terracotta" id="node-new">0</strong><span>new to version</span></div><div><strong class="sage" id="node-reused">0</strong><span>reused</span></div></div>
+        <div class="tree-controls"><label>Against <select id="tree-against" aria-label="Compare tree against version"></select></label><label>Depth <select id="tree-depth" aria-label="Tree depth"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option><option>12</option></select></label><button class="icon-button" id="tree-fit" title="Fit tree" aria-label="Fit tree">⌖</button></div>
+        <div class="tree-container" id="tree-container"><svg id="tree-svg" role="img" aria-label="Actual persistent content tree"></svg><div class="tree-zoom"><button id="zoom-out" aria-label="Zoom out">−</button><button id="zoom-in" aria-label="Zoom in">+</button></div><span id="tree-empty" hidden>Empty file · no content nodes</span></div>
+        <div class="tree-legend"><span><i class="new-node"></i>Changed</span><span><i class="shared-node"></i>Shared</span><span id="tree-reference"></span></div>
+        <div class="node-inspector"><div class="panel-heading"><span>LOOK INSIDE A NODE</span><span class="mono" id="node-type">—</span></div><div id="node-details" class="node-details"><svg><use href="#i-tree"/></svg><p>Select a node to inspect its contents and references.</p><small>Scroll to zoom. Drag to pan.</small></div></div>
+        <div class="structure-footnote"><svg><use href="#i-info"/></svg><span id="structure-footnote">This is the stored content tree, separate from version history.</span></div>
+      </details>
+      <button class="explain-storage" data-view="analytics">See the storage numbers</button>
+    </aside>
+  </section>
+
+  <section id="compare-view" class="view scroll-view" hidden>
+    <div class="view-heading"><h2>Original vs your edit</h2><p id="compare-guidance">The original is on the left. Your current edit is on the right—even before saving.</p></div>
+    <div class="comparison-controls" id="comparison-controls"><label>Before<select id="compare-a"></select></label><label>After<select id="compare-b"></select></label><button class="button" id="run-compare">Compare</button></div>
+    <div id="comparison-result"></div>
+  </section>
+
+  <section id="analytics-view" class="view scroll-view" hidden>
+    <div class="view-heading"><div><span class="eyebrow">MEASURED, NOT ASSUMED</span><h2>Storage insights</h2><p>The cost of keeping history, calculated from this file’s stored records.</p></div><span class="mono" id="analytics-version-count"></span></div>
+    <div class="analytics-summary"><div><span>Persistent storage</span><strong id="storage-actual">—</strong><small>Unique content + structure + metadata</small></div><div><span>Full-copy baseline</span><strong id="storage-baseline">—</strong><small>Same representation and metadata</small></div><div><span id="storage-saving-label">Storage saved</span><strong id="storage-saving">—</strong><small id="storage-saving-note">Measured across every saved version</small></div></div>
+    <div class="chart-heading"><h3>History, without all the copies</h3><div class="chart-legend"><span><i class="olive-line"></i>Persistent</span><span><i class="grey-line"></i>Full copies</span></div></div>
+    <div id="storage-chart" class="storage-chart"></div>
+    <div class="storage-details" id="storage-details"></div>
+    <details class="measurement-note" open><summary>How we measure storage</summary><p id="measurement-description"></p><p id="database-measurement"></p></details>
+  </section>
+
+  <section id="learn-view" class="view scroll-view learn-view" hidden>
+    <h2>Everything, with a memory.</h2>
+    <p class="learn-lead">Edit a photo, write code, or sculpt a 3D city over time. Click any older thumbnail to travel back, or branch into an alternate future—your previous work is never overwritten.</p>
+    <div class="simple-lessons">
+      <article><h3>Persistent Quadtrees (Photos &amp; 3D Cities)</h3><p>Images and 16×16 city maps are split into <code>32×32</code> pixel tiles. Placing a tower or park in one cell updates only that single leaf tile and the path to the root—reusing up to 255 unchanged tiles.</p><div class="tile-lesson" aria-label="One changed tile, three shared tiles"><span>kept</span><span>kept</span><span class="changed-tile">changed</span><span>kept</span></div></article>
+      <article><h3>Branching City Futures</h3><p>Return to an early village version, click <strong>+ Fork</strong>, and grow two completely different 3D cities from the same origin—like an <strong>eco-city</strong> filled with forests and lakes vs an <strong>industrial-city</strong> of towers and highways.</p><button class="button" id="learn-show-tree">Inspect current tree</button></article>
+      <article><h3>Persistent AVL Ropes (Text &amp; Code)</h3><p>Text files split into bounded UTF-8 leaves inside a height-balanced AVL rope. Editing one function or paragraph shares all untouched chunks across versions.</p><button class="text-link" data-view="analytics">See actual storage savings</button></article>
+      <article><h3>Content-Addressed SQLite Store</h3><p>Every chunk and tree node is hashed with SHA-256 in the C backend and stored once in SQLite. Duplicate tiles across versions or branches cost zero extra payload bytes.</p></article>
+    </div>
+    <details class="branch-history" open><summary>Branching version graph</summary><div class="history-graph" id="history-graph"><svg id="history-svg" aria-label="Branching version history"></svg></div></details>
+    <details class="technical-notes"><summary>Technical details and limits</summary><p>Powered by a standalone C HTTP server (WinSock2, SQLite3 amalgamation, Windows Imaging Component) and WebGL 3D City rendering.</p></details>
+  </section>
+
+  <footer class="timeline-panel">
+    <div class="timeline-heading"><div><strong>Saved versions</strong><span id="file-summary"></span><div id="branch-chips" class="branch-chips" aria-label="Timelines"></div></div><button id="latest-button" class="text-link">Back to latest</button></div>
+    <div id="version-strip" class="version-strip" aria-label="Saved versions"></div>
+    <div class="timeline-controls"><span id="timeline-position">No versions yet</span><label class="version-slider"><span>Original</span><input type="range" id="timeline-slider" min="0" max="0" value="0" aria-label="Version history"><span>Latest</span></label><span id="current-version"></span></div>
+    <div class="selected-version-info"><strong id="version-message">Select a file or city to begin</strong><time id="version-time"></time></div>
+  </footer>
+
+  <div class="bottom-bar"><span id="app-status" role="status">Ready</span><span id="bottom-branch" hidden></span><span>C Backend · SQLite persistent store</span></div>
+</main>
+
+<input id="file-input" type="file" accept=".png,.jpg,.jpeg,.webp" hidden>
+<input id="text-file-input" type="file" accept=".txt,.py,.c,.h,.html,.css,.js,.json,.md" hidden>
+<dialog id="action-dialog"><form id="action-form"><div class="dialog-heading"><h2 id="dialog-title">Save a version</h2><button type="button" class="icon-button" id="dialog-close" aria-label="Close dialog"><svg><use href="#i-close"/></svg></button></div><p id="dialog-description"></p><label id="dialog-label" for="dialog-input">Description</label><input id="dialog-input" autocomplete="off" maxlength="200"><div class="dialog-actions"><button type="button" class="button" id="dialog-cancel">Cancel</button><button type="submit" class="button primary" id="dialog-submit">Save version</button></div></form></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

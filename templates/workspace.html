@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f5f1">
+  <title>Chronova — Photo workspace</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23586747'/%3E%3Cpath d='M9 7v18m0-9c9 0 14-2 14-9M9 20c9 0 14 0 14 5' fill='none' stroke='%23f6f5f1' stroke-width='2'/%3E%3C/svg%3E">
+  <meta name="description" content="A local multimedia history workspace powered by persistent rope trees and quadtrees.">
+  <link rel="stylesheet" href="/static/css/workspace.css">
+  <script defer src="/static/js/text_io.js"></script>
+  <script defer src="/static/js/image_editor.js"></script>
+  <script defer src="/static/js/tree_view.js"></script>
+  <script defer src="/static/js/workspace.js"></script>
+</head>
+<body>
+<svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M6 7v10m0-5c8 0 12-1 12-5"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 13h8M8 17h6"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/><circle cx="8" cy="8" r="1.5"/><path d="m3 18 6-6 4 4 4-6 4 6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-compare" viewBox="0 0 24 24"><path d="M12 3v18M3 6h6v12H3zm12 0h6v12h-6z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 3v17h17M8 16v-4m5 4V8m5 8V5"/></symbol>
+  <symbol id="i-tree" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5H5v5m7-5h7v5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M4 3h13l4 4v14H3V3zm3 0v7h10V3M7 21v-7h10v7"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5 3 10l5 5-5 5M3 10h10a6 6 0 0 1 0 12"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 5 5 5-5 5m5-5H11a6 6 0 0 0 0 12"/></symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24"><path d="m9 14 9-11 3 3-11 9M9 14c-5-2-6 3-6 7 4 0 9-1 7-6z"/></symbol>
+  <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m3 14 10-11 8 8-9 10H8zM8 9l8 8m-4 4h9"/></symbol>
+  <symbol id="i-square" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/></symbol>
+  <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></symbol>
+  <symbol id="i-select" viewBox="0 0 24 24"><path stroke-dasharray="3 3" d="M3 3h18v18H3z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8 5 7 7-7 7"/></symbol>
+</defs></svg>
+
+<aside class="sidebar">
+  <a class="brand" href="/" aria-label="Chronova workspace"><svg class="brand-mark" viewBox="0 0 28 32"><path d="M6 5v22m0-13c10 0 16-2 16-9M6 22c10 0 16 0 16 5"/><circle cx="6" cy="5" r="2"/><circle cx="22" cy="5" r="2"/><circle cx="22" cy="27" r="2"/></svg><span>chronova<span class="brand-period">.</span></span></a>
+  <p class="sidebar-intro">A little history for<br>every picture.</p>
+  <button class="button primary upload-button" id="upload-button"><svg><use href="#i-upload"/></svg>Upload &amp; edit</button>
+  <div class="section-label"><span>Try a demo photo</span><span id="file-count">0</span></div>
+  <div id="file-list" class="file-list" aria-label="Demo photos"></div>
+  <div class="section-label uploads-heading"><span>Your uploads</span></div><div id="uploaded-file-list" class="file-list" aria-label="Your uploads"></div>
+  <details class="old-examples"><summary>Earlier examples</summary><div id="legacy-file-list" class="file-list"></div></details>
+  <p id="no-pictures" class="empty-hint" hidden>Add a PNG or JPEG to get started.</p>
+  <details id="text-files" class="text-files"><summary>Text files</summary><div id="text-file-list" class="file-list" aria-label="Text files"></div><button class="text-link" id="upload-text">Add a text file</button></details>
+  <div class="sidebar-bottom"><button class="text-link" id="help-button"><svg><use href="#i-info"/></svg>About Chronova</button><p>Pictures stay on this computer.</p></div>
+</aside>
+<main class="application">
+  <header class="file-toolbar">
+    <div class="file-title"><div class="title-line"><svg id="file-title-icon"><use href="#i-image"/></svg><h1 id="file-name">Your pictures</h1><span id="dirty-indicator" hidden title="Unsaved changes"></span></div><p id="workspace-guidance">Make an edit. Keep the original.</p><span id="breadcrumb-name" hidden></span></div>
+    <div class="file-actions">
+      <button class="button" id="download-button"><svg><use href="#i-download"/></svg><span>Download PNG</span></button>
+      <button class="button primary" id="save-button"><svg><use href="#i-save"/></svg><span id="save-label">Save picture</span></button>
+      <details class="workspace-options" id="workspace-options"><summary>More</summary><div class="options-menu"><label>Alternate edit<select id="branch-select" aria-label="Alternate edit"></select></label><button id="branch-button">Start another edit</button><button data-view="analytics">Storage details</button><button data-view="learn">How pictures are saved</button></div></details>
+    </div>
+  </header>
+  <div class="view-tabs" role="tablist" aria-label="Workspace view"><button class="active" data-view="editor" role="tab" aria-selected="true" id="edit-tab">Edit picture</button><button data-view="compare" role="tab" aria-selected="false">Original vs edit</button><button id="structure-toggle" class="explanation-toggle" aria-expanded="true" aria-controls="structure-pane">Show / hide diagram</button></div>
+  <div id="historical-banner" class="notice" hidden><svg><use href="#i-clock"/></svg><span id="historical-text"></span><button id="restore-button">Use this version</button></div>
+  <section id="editor-view" class="view editor-view">
+    <div class="editor-pane">
+      <div hidden><span id="editor-label"></span><span id="editor-format"></span></div>
+      <div id="text-workspace" class="text-workspace"><div class="editor-gutter" id="line-numbers" aria-hidden="true">1</div><div class="code-area"><pre id="syntax-preview" aria-hidden="true"><code></code></pre><textarea id="text-editor" aria-label="File contents" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div></div>
+
+      <div id="image-workspace" class="image-workspace" hidden>
+        <div class="image-tools" role="toolbar" aria-label="Picture editing tools">
+          <button data-tool="brush" class="tool active" title="Brush" aria-label="Brush"><svg><use href="#i-brush"/></svg><span>Draw</span></button>
+          <button data-tool="eraser" class="tool" title="Erase to transparent" aria-label="Eraser"><svg><use href="#i-eraser"/></svg><span>Erase</span></button>
+          <span class="tool-divider"></span>
+          <label class="color-control"><input type="color" id="brush-color" value="#b86e4c" aria-label="Brush colour"><span>Colour</span></label>
+          <label class="brush-size">Size <input type="range" id="brush-size" min="1" max="80" value="12" aria-label="Brush size"><output id="brush-size-value">12</output></label>
+          <details class="more-tools" id="more-tools"><summary>More tools</summary><div class="advanced-tools">
+            <div class="shape-tools"><button data-tool="rectangle" class="tool"><svg><use href="#i-square"/></svg>Rectangle</button><button data-tool="ellipse" class="tool"><svg><use href="#i-circle"/></svg>Circle</button><button data-tool="text" class="tool"><span class="text-tool">T</span>Text</button><button data-tool="select" class="tool"><svg><use href="#i-select"/></svg>Select area</button></div>
+            <div class="filter-tools"><button id="grayscale-button">Make black &amp; white</button><button id="blur-button">Blur selected area</button></div>
+            <div class="image-adjustments"><label>Brightness <input type="range" id="brightness" min="-80" max="80" value="0" aria-label="Brightness"></label><label>Contrast <input type="range" id="contrast" min="-80" max="80" value="0" aria-label="Contrast"></label><button class="button small" id="adjust-button">Apply adjustments</button></div>
+          </div></details>
+          <button class="quick-filter" id="quick-grayscale">B&amp;W</button><button class="quick-filter" id="quick-brighten">Brighten</button><span class="tool-spacer"></span>
+          <button class="tool history-tool" id="undo-button" title="Undo" aria-label="Undo"><svg><use href="#i-undo"/></svg></button><button class="tool history-tool" id="redo-button" title="Redo" aria-label="Redo"><svg><use href="#i-redo"/></svg></button>
+        </div>
+        <div class="canvas-stage" id="canvas-stage"><div class="canvas-frame" id="canvas-frame"><canvas id="image-canvas" aria-label="Image editing canvas"></canvas><canvas id="image-overlay" aria-hidden="true"></canvas></div><div class="picture-empty" id="picture-empty" hidden><svg><use href="#i-image"/></svg><h2>Start with a picture</h2><p>Upload a JPG, PNG or WebP, or choose a demo photo on the left.</p></div></div>
+      </div>
+      <div class="save-note"><label for="version-note">Note <span>(optional)</span></label><input id="version-note" maxlength="200" placeholder="What changed?"></div>
+      <div class="editor-status"><span id="editor-stats">Ready</span><span id="editor-state">Your original is safe</span><a id="photo-credit" class="photo-credit" target="_blank" rel="noopener" hidden></a></div>
+    </div>
+    <div class="panel-resizer" id="panel-resizer" role="separator" aria-label="Resize explanation panel" aria-orientation="vertical" tabindex="0" hidden></div>
+    <aside class="structure-pane" id="structure-pane">
+      <div class="panel-heading"><span><svg><use href="#i-tree"/></svg>WHAT CHANGED?</span><button class="icon-button" id="collapse-panel" title="Close explanation" aria-label="Close explanation">×</button></div>
+      <div class="structure-intro"><h2 id="structure-title">A simple picture tree</h2><p id="structure-description">One photo, split into four areas. Orange means changed; green means reused.</p></div>
+      <div id="simple-tree" class="simple-tree" aria-label="Photo root and its actual four regions"></div>
+      <div class="simple-legend"><span><i class="new-node"></i>Changed</span><span><i class="shared-node"></i>Reused</span></div>
+      <div class="simple-counts"><div><strong id="blocks-changed">0</strong><span>changed blocks</span></div><div><strong id="blocks-kept">0</strong><span>reused blocks</span></div></div>
+      <p id="simple-tree-status" class="simple-tree-status">Loading picture regions…</p>
+      <p class="simple-tree-explainer">Each box is a real node. A small edit creates a new path; the original photo’s root stays intact.</p>
+      <details id="advanced-tree" class="advanced-tree"><summary>Full tree and node details</summary>
+      <div class="structure-counts"><div><strong id="node-total">0</strong><span>nodes</span></div><div><strong class="terracotta" id="node-new">0</strong><span>new to version</span></div><div><strong class="sage" id="node-reused">0</strong><span>reused</span></div></div>
+      <div class="tree-controls"><label>Against <select id="tree-against" aria-label="Compare tree against version"></select></label><label>Depth <select id="tree-depth" aria-label="Tree depth"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option><option>12</option></select></label><button class="icon-button" id="tree-fit" title="Fit tree" aria-label="Fit tree">⌖</button></div>
+      <div class="tree-container" id="tree-container"><svg id="tree-svg" role="img" aria-label="Actual persistent content tree"></svg><div class="tree-zoom"><button id="zoom-out" aria-label="Zoom out">−</button><button id="zoom-in" aria-label="Zoom in">+</button></div><span id="tree-empty" hidden>Empty file · no content nodes</span></div>
+      <div class="tree-legend"><span><i class="new-node"></i>Changed</span><span><i class="shared-node"></i>Shared</span><span id="tree-reference"></span></div>
+      <div class="node-inspector"><div class="panel-heading"><span>LOOK INSIDE A NODE</span><span class="mono" id="node-type">—</span></div><div id="node-details" class="node-details"><svg><use href="#i-tree"/></svg><p>Select a node to inspect its contents and references.</p><small>Scroll to zoom. Drag to pan.</small></div></div>
+      <div class="structure-footnote"><svg><use href="#i-info"/></svg><span id="structure-footnote">This is the stored content tree, separate from version history.</span></div>
+      </details><button class="explain-storage" data-view="analytics">See the storage numbers</button></aside>
+
+  </section>
+  <section id="compare-view" class="view scroll-view" hidden><div class="view-heading"><h2>Original vs your edit</h2><p id="compare-guidance">The original photo is on the left. Your current edit is on the right—even before saving.</p></div><div class="comparison-controls" id="comparison-controls"><label>Before<select id="compare-a"></select></label><label>After<select id="compare-b"></select></label><button class="button" id="run-compare">Compare</button></div><div id="comparison-result"></div></section>
+  <section id="analytics-view" class="view scroll-view" hidden><div class="view-heading"><div><span class="eyebrow">MEASURED, NOT ASSUMED</span><h2>Storage insights</h2><p>The cost of keeping history, calculated from this file’s stored records.</p></div><span class="mono" id="analytics-version-count"></span></div><div class="analytics-summary"><div><span>Persistent storage</span><strong id="storage-actual">—</strong><small>Unique content + structure + metadata</small></div><div><span>Full-copy baseline</span><strong id="storage-baseline">—</strong><small>Same representation and metadata</small></div><div><span id="storage-saving-label">Storage saved</span><strong id="storage-saving">—</strong><small id="storage-saving-note">Measured across every saved version</small></div></div><div class="chart-heading"><h3>History, without all the copies</h3><div class="chart-legend"><span><i class="olive-line"></i>Persistent</span><span><i class="grey-line"></i>Full copies</span></div></div><div id="storage-chart" class="storage-chart"></div><div class="storage-details" id="storage-details"></div><details class="measurement-note" open><summary>How we measure storage</summary><p id="measurement-description"></p><p id="database-measurement"></p></details></section>
+
+  <section id="learn-view" class="view scroll-view learn-view" hidden>
+    <h2>Your pictures, with a memory.</h2><p class="learn-lead">Edit a picture and save it. Click an older thumbnail whenever you want to go back. Your newer edits will still be there.</p>
+    <div class="simple-lessons">
+      <article><h3>How does it keep every version?</h3><p>Imagine cutting a picture into small tiles. When you draw in one corner, only the tiles in that corner change. The other tiles can be used again.</p><div class="tile-lesson" aria-label="One changed tile, three shared tiles"><span>kept</span><span>kept</span><span class="changed-tile">changed</span><span>kept</span></div></article>
+      <article><h3>What connects the tiles?</h3><p>A tree records where each tile belongs. Each saved picture has a starting point called a root. Following that root puts the right tiles back together.</p><p>The image tree is called a <strong>persistent quadtree</strong>. “Persistent” means that editing it keeps the old versions available.</p><button class="button" id="learn-show-tree">Show it with my picture</button></article>
+      <article><h3>Will it always use less space?</h3><p>No. Small edits can reuse most tiles. Changing the whole picture may change almost every tile, and the tree itself also takes space.</p><button class="text-link" data-view="analytics">See the actual storage numbers</button></article>
+      <article><h3>Can I try two different edits?</h3><p>Yes. Open an old picture, edit it and save. Chronova starts another edit from that point. You can switch between them under More → Alternate edit.</p></article>
+    </div>
+    <details class="branch-history"><summary>See all alternate edits</summary><div class="history-graph" id="history-graph"><svg id="history-svg" aria-label="Branching version history"></svg></div></details>
+    <details class="technical-notes"><summary>Technical details and limits</summary><p>Original history uses immutable SHA-256 nodes and lossless RGBA blocks in SQLite. Text files use a persistent rope. Images are limited to 2 million pixels and 4,096 pixels per side; text files to 512 KiB. Downloads reconstruct the selected saved version. Unsaved drafts stay in this tab only.</p></details>
+  </section>
+  <footer class="timeline-panel">
+    <div class="timeline-heading"><div><strong>Saved versions</strong><span id="file-summary"></span></div><button id="latest-button" class="text-link">Back to latest</button></div>
+    <div id="version-strip" class="version-strip" aria-label="Saved picture versions"></div>
+    <div class="timeline-controls"><span id="timeline-position">No versions yet</span><label class="version-slider"><span>Original</span><input type="range" id="timeline-slider" min="0" max="0" value="0" aria-label="Picture history"><span>Latest</span></label><span id="current-version"></span></div>
+    <div class="selected-version-info"><strong id="version-message">Select a picture to begin</strong><time id="version-time"></time></div>
+
+  </footer>
+  <div class="bottom-bar"><span id="app-status" role="status">Ready</span><span id="bottom-branch" hidden></span><span>Saved on this computer</span></div>
+</main>
+<input id="file-input" type="file" accept=".png,.jpg,.jpeg,.webp" hidden>
+<input id="text-file-input" type="file" accept=".txt,.py,.c,.h,.html,.css,.js,.json,.md" hidden>
+<dialog id="action-dialog"><form id="action-form"><div class="dialog-heading"><h2 id="dialog-title">Save a version</h2><button type="button" class="icon-button" id="dialog-close" aria-label="Close dialog"><svg><use href="#i-close"/></svg></button></div><p id="dialog-description"></p><label id="dialog-label" for="dialog-input">Description</label><input id="dialog-input" autocomplete="off" maxlength="200"><div class="dialog-actions"><button type="button" class="button" id="dialog-cancel">Cancel</button><button type="submit" class="button primary" id="dialog-submit">Save version</button></div></form></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

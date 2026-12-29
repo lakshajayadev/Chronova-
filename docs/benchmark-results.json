@@ -1,0 +1,57 @@
+{
+  "measurement": "Logical bytes, including tree/ID/metadata overhead; full copies use the same UTF-8/RGBA representation and metadata. Timing is machine-dependent and includes the full-history pruning sweep.",
+  "results": [
+    {
+      "versions": 9,
+      "unique_chunks": 247,
+      "shared_chunks": 237,
+      "nodes": 563,
+      "chunk_bytes": 44796,
+      "overhead": 150220,
+      "actual": 195016,
+      "full_copy": 398975,
+      "scenario": "text-localized",
+      "saved_percent": 51.12,
+      "build_and_save_seconds": 0.0586
+    },
+    {
+      "versions": 9,
+      "unique_chunks": 72,
+      "shared_chunks": 63,
+      "nodes": 117,
+      "chunk_bytes": 294912,
+      "overhead": 37391,
+      "actual": 332303,
+      "full_copy": 2361383,
+      "scenario": "image-localized",
+      "saved_percent": 85.93,
+      "build_and_save_seconds": 0.0215
+    },
+    {
+      "versions": 9,
+      "unique_chunks": 576,
+      "shared_chunks": 0,
+      "nodes": 765,
+      "chunk_bytes": 2359296,
+      "overhead": 217580,
+      "actual": 2576876,
+      "full_copy": 2361380,
+      "scenario": "image-global",
+      "saved_percent": -9.13,
+      "build_and_save_seconds": 0.038
+    },
+    {
+      "versions": 9,
+      "unique_chunks": 9,
+      "shared_chunks": 8,
+      "nodes": 26,
+      "chunk_bytes": 13,
+      "overhead": 8847,
+      "actual": 8860,
+      "full_copy": 2124,
+      "scenario": "tiny-text-overhead",
+      "saved_percent": -317.14,
+      "build_and_save_seconds": 0.0042
+    }
+  ]
+}

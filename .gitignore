@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+instance/
+*.exe
+*.o
+chronova/c_backend/build/
+*.sqlite3*

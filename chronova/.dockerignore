@@ -1,0 +1,10 @@
+c_backend/*.exe
+c_backend/*.o
+c_backend/src/*.o
+c_backend/vendor/*.o
+c_backend/build/
+instance/
+storage/
+__pycache__/
+*.pyc
+*.sqlite3*
