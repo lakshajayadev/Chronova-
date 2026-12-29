@@ -14,6 +14,7 @@
 #include <windows.h>
 #else
 #include <sys/stat.h>
+#include <time.h>
 #endif
 
 typedef struct {
@@ -42,12 +43,27 @@ static const DemoPhoto *find_demo(const char *name) {
 }
 
 static void utc_now_iso(char out[64]) {
+#ifdef _WIN32
     SYSTEMTIME st;
     GetSystemTime(&st);
     snprintf(out, 64, "%04u-%02u-%02uT%02u:%02u:%02u.%03u+00:00",
              (unsigned)st.wYear % 10000u, (unsigned)st.wMonth % 100u, (unsigned)st.wDay % 100u,
              (unsigned)st.wHour % 100u, (unsigned)st.wMinute % 100u, (unsigned)st.wSecond % 100u,
              (unsigned)st.wMilliseconds % 1000u);
+#else
+    struct timespec ts;
+    if (timespec_get(&ts, TIME_UTC) != TIME_UTC) {
+        ts.tv_sec = time(NULL);
+        ts.tv_nsec = 0;
+    }
+    struct tm tm_utc;
+    gmtime_r(&ts.tv_sec, &tm_utc);
+    unsigned ms = (unsigned)(ts.tv_nsec / 1000000L) % 1000u;
+    snprintf(out, 64, "%04u-%02u-%02uT%02u:%02u:%02u.%03u+00:00",
+             (unsigned)(tm_utc.tm_year + 1900) % 10000u, (unsigned)(tm_utc.tm_mon + 1) % 100u,
+             (unsigned)tm_utc.tm_mday % 100u, (unsigned)tm_utc.tm_hour % 100u,
+             (unsigned)tm_utc.tm_min % 100u, (unsigned)tm_utc.tm_sec % 100u, ms);
+#endif
 }
 
 static char *data_url_png(const ImageRGBA *img, Problem *prob) {
